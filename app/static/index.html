@@ -538,37 +538,7 @@
 <!-- HERO -->
 <section id="hero">
   <h1>Can you trust<br><em>what you see?</em></h1>
-  <p class="hero-sub">
-    SusScan uses a three-model ensemble — EfficientNet-B4, Swin Transformer, and CLIP ViT-B/16 —
-    to detect AI-generated faces, face swaps, and digitally manipulated imagery.
-    Upload any photo and get a forensic breakdown in seconds.
-  </p>
-  <div class="stats-row">
-    <div class="stat">
-      <div class="stat-value">98.5%</div>
-      <div class="stat-label">Accuracy</div>
-    </div>
-    <div class="stat-sep"></div>
-    <div class="stat">
-      <div class="stat-value">0.9985</div>
-      <div class="stat-label">AUC Score</div>
-    </div>
-    <div class="stat-sep"></div>
-    <div class="stat">
-      <div class="stat-value">428K</div>
-      <div class="stat-label">Training Images</div>
-    </div>
-    <div class="stat-sep"></div>
-    <div class="stat">
-      <div class="stat-value">8</div>
-      <div class="stat-label">Datasets</div>
-    </div>
-    <div class="stat-sep"></div>
-    <div class="stat">
-      <div class="stat-value">3</div>
-      <div class="stat-label">AI Models</div>
-    </div>
-  </div>
+  <p class="hero-sub">SusScan compares three model scores for a face crop. A score does not establish authenticity. New image sources can produce large errors.</p>
   <a href="#upload" class="scroll-cta">
     <span>Upload an image</span>
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -581,112 +551,16 @@
 <section id="how">
   <div class="section-inner">
     <div class="section-label">Methodology</div>
-    <h2 class="section-title">Three models. One verdict.</h2>
-    <p class="section-sub">
-      Each model examines the image through a different architectural lens.
-      A verdict requires at least two of the three models to agree — no single model can force a result.
-    </p>
-
-    <div class="pipeline">
-      <div class="model-card">
-        <div class="model-icon cnn">🔬</div>
-        <div class="model-name">EfficientNet-B4</div>
-        <span class="model-type cnn">CNN</span>
-        <p class="model-desc">Scans local pixel-level patterns — blending boundaries, texture discontinuities, and compression artifacts that reveal where a face was composited.</p>
-        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:0.72rem;color:var(--text-muted);">
-          <div style="margin-bottom:3px;">Detects: GAN artifacts, JPEG block patterns, frequency anomalies</div>
-          <div>Training weight: 0.39×</div>
-        </div>
-      </div>
-      <div class="pipeline-arrow">→</div>
-      <div class="model-card">
-        <div class="model-icon vit">⚡</div>
-        <div class="model-name">Swin Transformer</div>
-        <span class="model-type vit">Vision Transformer</span>
-        <p class="model-desc">Uses hierarchical shifted-window attention to detect global structural inconsistencies — unnatural geometry, lighting mismatches, and spatial artifacts CNNs can miss.</p>
-        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:0.72rem;color:var(--text-muted);">
-          <div style="margin-bottom:3px;">Detects: geometric warping, lighting inconsistencies, structural irregularities</div>
-          <div>Training weight: 1.33×</div>
-        </div>
-      </div>
-      <div class="pipeline-arrow">→</div>
-      <div class="model-card">
-        <div class="model-icon clip">🧠</div>
-        <div class="model-name">CLIP ViT-B/16</div>
-        <span class="model-type clip">Multimodal ViT</span>
-        <p class="model-desc">Pre-trained on 400M image-text pairs, it brings semantic understanding — detecting subtle realism gaps that signal AI generation even at high visual quality.</p>
-        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:0.72rem;color:var(--text-muted);">
-          <div style="margin-bottom:3px;">Detects: semantic unnaturalness, AI-generated textures, realism gaps</div>
-          <div>Training weight: 2.34×</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="ensemble-card">
-      <h3>Stacked Ensemble Meta-Learner</h3>
-      <p>A logistic regression meta-learner combines all three model scores using leave-one-dataset-out cross-validation. A <strong>FAKE</strong> verdict requires the meta-learner score to exceed 62% <em>and</em> at least 2 of 3 base models to individually agree — preventing any single model from forcing a false verdict. Scores between 40–62% are returned as <strong>UNCERTAIN</strong>.</p>
-    </div>
-
-    <!-- What it was trained on -->
-    <div style="margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;">
-        <div class="section-label" style="margin-bottom:10px;">Training Data</div>
-        <p style="font-size:0.8rem;color:var(--text-dim);line-height:1.7;">Trained across 8 public deepfake datasets totalling 428K images: FaceForensics++, Celeb-DF v2, DFDC, real-and-fake-face, artifact dataset, SD-generated faces, adversarial examples, and a clean real-world subset. Leave-one-dataset-out cross-validation ensures the ensemble generalises beyond any single source.</p>
-      </div>
-      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;">
-        <div class="section-label" style="margin-bottom:10px;">What GradCAM Shows</div>
-        <p style="font-size:0.8rem;color:var(--text-dim);line-height:1.7;">After scoring, Gradient-weighted Class Activation Maps (GradCAM++) highlight which face regions most influenced the decision. The <em>Activation Hotspot</em> shows the top 30% of model attention, while <em>Detected Regions</em> maps those activations to named facial zones — forehead, eyes, jawline, edges — with plain-language explanations of what each signal means.</p>
-      </div>
-    </div>
+    <h2 class="section-title">How the score is calculated</h2>
+    <p class="section-sub">EfficientNet-B4, Swin-T and CLIP ViT-B/16 score each face. A logistic regression combines the three scores with their mean, standard deviation and range. The label also depends on decision rules. Heatmaps show regions associated with a model response. They cannot locate a confirmed edit.</p>
   </div>
 </section>
-
-<!-- LIMITATIONS -->
-<section id="limits" style="background:var(--surface);border-top:1px solid var(--border);">
+<section id="limits" style="background:var(--surface)">
   <div class="section-inner">
-    <div class="section-label">Know the limits</div>
-    <h2 class="section-title">When to trust the result — and when not to.</h2>
-    <p class="section-sub">No deepfake detector is perfect. Understanding where the model is reliable and where it isn't helps you interpret results correctly.</p>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
-
-      <!-- False Positives -->
-      <div style="background:var(--surface2);border:1px solid rgba(255,77,77,0.2);border-radius:var(--radius);padding:24px;">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-          <div style="width:32px;height:32px;border-radius:8px;background:rgba(255,77,77,0.1);display:flex;align-items:center;justify-content:center;font-size:1rem;">⚠️</div>
-          <div>
-            <div style="font-size:0.85rem;font-weight:700;color:var(--fake);">Real images that may be flagged FAKE</div>
-            <div style="font-size:0.72rem;color:var(--text-muted);">False positives — model sees manipulation artifacts where there are none</div>
-          </div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <div style="font-size:0.78rem;color:var(--text-dim);padding:8px 12px;background:rgba(255,77,77,0.04);border-radius:6px;border-left:2px solid rgba(255,77,77,0.3);">📱 <strong style="color:var(--text);">Portrait mode photos</strong> — face/background compositing produces edge artifacts identical to face-swap seams</div>
-          <div style="font-size:0.78rem;color:var(--text-dim);padding:8px 12px;background:rgba(255,77,77,0.04);border-radius:6px;border-left:2px solid rgba(255,77,77,0.3);">✨ <strong style="color:var(--text);">Beauty filters &amp; skin smoothing</strong> — AI texture blending mimics GAN synthesis patterns</div>
-          <div style="font-size:0.78rem;color:var(--text-dim);padding:8px 12px;background:rgba(255,77,77,0.04);border-radius:6px;border-left:2px solid rgba(255,77,77,0.3);">📤 <strong style="color:var(--text);">Social media re-encoded images</strong> — repeated JPEG compression creates block artifacts similar to deepfake artifacts</div>
-          <div style="font-size:0.78rem;color:var(--text-dim);padding:8px 12px;background:rgba(255,77,77,0.04);border-radius:6px;border-left:2px solid rgba(255,77,77,0.3);">🖼 <strong style="color:var(--text);">Heavy photo editing / Photoshop</strong> — compositing, retouching and layer blending leave detectable seams</div>
-          <div style="font-size:0.78rem;color:var(--text-dim);padding:8px 12px;background:rgba(255,77,77,0.04);border-radius:6px;border-left:2px solid rgba(255,77,77,0.3);">🌙 <strong style="color:var(--text);">Extreme lighting conditions</strong> — very dark, overexposed, or neon-lit photos create unnatural texture responses</div>
-        </div>
-      </div>
-
-      <!-- False Negatives -->
-      <div style="background:var(--surface2);border:1px solid rgba(46,204,113,0.2);border-radius:var(--radius);padding:24px;">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-          <div style="width:32px;height:32px;border-radius:8px;background:rgba(46,204,113,0.1);display:flex;align-items:center;justify-content:center;font-size:1rem;">🔍</div>
-          <div>
-            <div style="font-size:0.85rem;font-weight:700;color:var(--real);">Fake images that may pass as REAL</div>
-            <div style="font-size:0.72rem;color:var(--text-muted);">False negatives — manipulation too subtle or too different from training data</div>
-          </div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <div style="font-size:0.78rem;color:var(--text-dim);padding:8px 12px;background:rgba(46,204,113,0.04);border-radius:6px;border-left:2px solid rgba(46,204,113,0.3);">🤖 <strong style="color:var(--text);">High-quality commercial deepfakes</strong> — state-of-the-art models (e.g. HyperReenact, DiffSwap) produce near-zero artifacts</div>
-          <div style="font-size:0.78rem;color:var(--text-dim);padding:8px 12px;background:rgba(46,204,113,0.04);border-radius:6px;border-left:2px solid rgba(46,204,113,0.3);">🖼 <strong style="color:var(--text);">Fully AI-generated faces (GAN / Diffusion)</strong> — no real face underneath means no compositing seams; purely synthetic faces can fool the model</div>
-          <div style="font-size:0.78rem;color:var(--text-dim);padding:8px 12px;background:rgba(46,204,113,0.04);border-radius:6px;border-left:2px solid rgba(46,204,113,0.3);">📉 <strong style="color:var(--text);">Low resolution or heavily compressed fakes</strong> — compression masks manipulation artifacts, reducing detection signal</div>
-          <div style="font-size:0.78rem;color:var(--text-dim);padding:8px 12px;background:rgba(46,204,113,0.04);border-radius:6px;border-left:2px solid rgba(46,204,113,0.3);">🎭 <strong style="color:var(--text);">Adversarial deepfakes</strong> — images crafted specifically to fool detectors by adding imperceptible noise patterns</div>
-          <div style="font-size:0.78rem;color:var(--text-dim);padding:8px 12px;background:rgba(46,204,113,0.04);border-radius:6px;border-left:2px solid rgba(46,204,113,0.3);">↩ <strong style="color:var(--text);">Deepfakes post-processed to look old / degraded</strong> — film grain, scan artifacts and noise can wash out detection signals</div>
-        </div>
-      </div>
-
-    </div>
+    <div class="section-label">Limitations</div>
+    <h2 class="section-title">Unfamiliar images can fool the detector</h2>
+    <p class="section-sub">The original combined test covered images from sources represented in training. A separate study using only Swin-T and CLIP found that results varied sharply on unseen sources. Calibration on your photos is unknown. Never use this demo alone to accuse someone of manipulation or verify identity.</p>
+    <a href="https://github.com/Siddikhali-mohammad/SusScan/blob/main/docs/evaluation.md">Evaluation methods and correction</a>
   </div>
 </section>
 
@@ -998,7 +872,7 @@
 
     const icon      = isFake ? '⚠️' : isUncertain ? '❓' : '✅';
     const ensClass  = isFake ? 'fake' : isUncertain ? 'uncertain' : 'real';
-    const confLabel = isUncertain ? `${fr.confidence}% fake probability` : `${fr.confidence}% confident`;
+    const confLabel = `${(fr.ensemble_score * 100).toFixed(1)} / 100 model score`;
     const reasonHTML = fr.reason ? `<div class="verdict-reason">${fr.reason}</div>` : '';
 
     return `
@@ -1007,7 +881,7 @@
           <div class="verdict-icon">${icon}</div>
           <div>
             <div class="verdict-label">${uiLabel}</div>
-            <div class="verdict-sub">${story.summary}</div>
+            <div class="verdict-sub">This is a model prediction. Review the source image and its provenance.</div>
             ${reasonHTML}
           </div>
         </div>
@@ -1029,7 +903,7 @@
           <img class="panel-img" src="data:image/jpeg;base64,${fr.images.annotated}" alt="Detected Regions" />
           <div class="panel-info">
             <div class="panel-title">Detected Regions</div>
-            <div class="panel-caption">Face zones with the strongest manipulation signals, ranked by intensity.</div>
+            <div class="panel-caption">Face regions ranked by heatmap intensity.</div>
           </div>
         </div>
         <div class="panel-card">
@@ -1043,12 +917,12 @@
 
       <div class="story-grid">
         <div class="story-card">
-          <div class="story-headline">${story.headline}</div>
-          <div class="story-summary">${story.summary}</div>
+          <div class="story-headline">Model response</div>
+          <div class="story-summary">This is a model prediction. Review the source image and its provenance.</div>
           <div class="evidence-title">Signal Breakdown</div>
-          <div class="evidence-list">${evidenceHTML}</div>
-          <p class="model-take">${story.model_take}</p>
-          <p class="closing">${story.closing}</p>
+          <div class="evidence-list">Heatmap intensity reflects model sensitivity. It does not prove manipulation.</div>
+          <p class="model-take">The base models can disagree. Their scores are correlated.</p>
+          <p class="closing">A heatmap cannot establish whether an edit occurred.</p>
         </div>
         <div class="scores-card">
           <div class="scores-title">Model Scores</div>
@@ -1091,11 +965,11 @@
       anyRed ? 'MANIPULATION DETECTED' : anyAmber ? 'UNCERTAIN' : 'AUTHENTIC';
     let overallSub;
     if (anyRed)
-      overallSub = `${data.face_results.filter(f=>f.ui_color==='red').length} of ${n} face(s) show signs of manipulation.`;
+      overallSub = `${data.face_results.filter(f=>f.ui_color==='red').length} of ${n} face(s) triggered a model flag.`;
     else if (anyAmber)
-      overallSub = 'The model is not confident enough for a definitive verdict. Manual review recommended.';
+      overallSub = 'The decision rules returned an uncertain result. Review the original source.';
     else
-      overallSub = `All ${n} face(s) appear authentic.`;
+      overallSub = `The detector did not flag these faces. Authenticity remains unknown.`;
     document.getElementById('verdictSub').textContent = overallSub;
     document.getElementById('confBadge').textContent  = '';
     document.getElementById('agreeBadge').textContent = '';
@@ -1108,7 +982,7 @@
       // tab
       const tab = document.createElement('button');
       tab.className = `face-tab ${tabCls}${i === 0 ? ' active' : ''}`;
-      tab.textContent = `Face ${i + 1} — ${fr.ui_label || fr.prediction} (${fr.confidence}%)`;
+      tab.textContent = `Face ${i + 1} — ${fr.ui_label || fr.prediction}`;
       tab.dataset.idx = i;
       tab.addEventListener('click', () => switchFace(i));
       tabsEl.appendChild(tab);
