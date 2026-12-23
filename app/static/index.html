@@ -537,7 +537,7 @@
 
 <!-- HERO -->
 <section id="hero">
-  <h1>Can you trust<br><em>what you see?</em></h1>
+  <h1>SusScan<br><em>Face image analysis</em></h1>
   <p class="hero-sub">SusScan compares three model scores for a face crop. A score does not establish authenticity. New image sources can produce large errors.</p>
   <a href="#upload" class="scroll-cta">
     <span>Upload an image</span>
@@ -570,7 +570,7 @@
     <div class="section-label">Analysis</div>
     <h2 class="section-title">Upload a face image</h2>
     <p class="section-sub">
-      For best results, use a close-up face photo where the face fills most of the frame.
+      Use only images you have permission to share with this service. Choose a close-up face photo where the face fills most of the frame.
       Supports JPG, PNG, and WebP up to 15 MB.
     </p>
     <div style="background:rgba(245,166,35,0.07);border:1px solid rgba(245,166,35,0.25);border-radius:var(--radius);padding:18px 20px;margin-bottom:28px;">
@@ -688,7 +688,7 @@
 </section>
 
 <footer>
-  
+
 </footer>
 
 <script>
@@ -828,27 +828,18 @@
   // ── display results ──────────────────────────────────────────────────────────
 
   function buildFacePanel(fr) {
-    const pred        = fr.prediction;
+
     const uiColor     = fr.ui_color  || 'amber';    // "red" | "green" | "amber"
     const uiMuted     = fr.ui_muted  || false;
-    const uiLabel     = fr.ui_label  || pred;
+    const uiLabel = uiColor === 'red' ? 'Flagged for review' : uiColor === 'green' ? 'No model flag' : 'Uncertain';
     const isFake      = uiColor === 'red';
     const isUncertain = uiColor === 'amber';
-    const story       = fr.story;
-    const rankClasses = isFake ? ['rank-1','rank-2','rank-3']
-                      : isUncertain ? ['rank-2','rank-2','rank-3']
-                      : ['real-1','real-2','real-3'];
-
-    const evidenceHTML = story.evidence.map((e, i) => `
-      <div class="evidence-item">
-        <div class="evidence-num ${rankClasses[i] || rankClasses[2]}">${i+1}</div>
-        <div>
-          <div class="evidence-label">${e.label}</div>
-          <div class="evidence-desc">${e.description}</div>
-        </div>
-      </div>`).join('');
-
-    const scoreRowsHTML = story.model_breakdown.map(m => {
+    const scores = [
+      {name:'EfficientNet-B4', score:fr.model_scores.efb4},
+      {name:'Swin-T', score:fr.model_scores.swin},
+      {name:'CLIP ViT-B/16', score:fr.model_scores.clip}
+    ];
+    const scoreRowsHTML = scores.map(m => {
       const pct = Math.round(m.score * 100);
       const cls = isUncertain && Math.abs(m.score - 0.5) < 0.12 ? 'uncertain'
                 : m.score >= 0.5 ? 'high' : 'low';
@@ -856,7 +847,7 @@
         <div class="score-row">
           <div class="score-header">
             <span class="score-name">${m.name}</span>
-            <span class="score-value ${cls}">${pct}%</span>
+            <span class="score-value ${cls}">${pct} / 100</span>
           </div>
           <div class="score-bar-bg">
             <div class="score-bar-fill ${cls}" style="width:${pct}%"></div>
@@ -872,8 +863,8 @@
 
     const icon      = isFake ? '⚠️' : isUncertain ? '❓' : '✅';
     const ensClass  = isFake ? 'fake' : isUncertain ? 'uncertain' : 'real';
-    const confLabel = `${(fr.ensemble_score * 100).toFixed(1)} / 100 model score`;
-    const reasonHTML = fr.reason ? `<div class="verdict-reason">${fr.reason}</div>` : '';
+    const confLabel = `${(fr.ensemble_score * 100).toFixed(1)} / 100 fake-class score`;
+
 
     return `
       <div class="verdict-banner ${bannerClass}" style="margin-bottom:24px">
@@ -882,7 +873,7 @@
           <div>
             <div class="verdict-label">${uiLabel}</div>
             <div class="verdict-sub">This is a model prediction. Review the source image and its provenance.</div>
-            ${reasonHTML}
+
           </div>
         </div>
         <div class="verdict-right">
@@ -900,9 +891,9 @@
           </div>
         </div>
         <div class="panel-card">
-          <img class="panel-img" src="data:image/jpeg;base64,${fr.images.annotated}" alt="Detected Regions" />
+          <img class="panel-img" src="data:image/jpeg;base64,${fr.images.annotated}" alt="Highlighted regions" />
           <div class="panel-info">
-            <div class="panel-title">Detected Regions</div>
+            <div class="panel-title">Highlighted regions</div>
             <div class="panel-caption">Face regions ranked by heatmap intensity.</div>
           </div>
         </div>
@@ -910,7 +901,7 @@
           <img class="panel-img" src="data:image/jpeg;base64,${fr.images.hotspot}" alt="Hotspot" />
           <div class="panel-info">
             <div class="panel-title">Activation Hotspot</div>
-            <div class="panel-caption">Top 30% of model attention — shows exactly where detection signal concentrates.</div>
+            <div class="panel-caption">Brighter regions indicate higher activation in the displayed map.</div>
           </div>
         </div>
       </div>
@@ -921,14 +912,14 @@
           <div class="story-summary">This is a model prediction. Review the source image and its provenance.</div>
           <div class="evidence-title">Signal Breakdown</div>
           <div class="evidence-list">Heatmap intensity reflects model sensitivity. It does not prove manipulation.</div>
-          <p class="model-take">The base models can disagree. Their scores are correlated.</p>
-          <p class="closing">A heatmap cannot establish whether an edit occurred.</p>
+          <p class="model-take">Higher scores indicate a stronger model response to the fake class. These are not calibrated probabilities.</p>
+          <p class="closing">For example, a low score can occur on an AI-generated face.</p>
         </div>
         <div class="scores-card">
-          <div class="scores-title">Model Scores</div>
+          <div class="scores-title">Fake-class scores</div>
           ${scoreRowsHTML}
           <div class="ensemble-score">
-            <div class="ensemble-num ${ensClass}">${(fr.ensemble_score * 100).toFixed(1)}%</div>
+            <div class="ensemble-num ${ensClass}">${(fr.ensemble_score * 100).toFixed(1)} / 100</div>
             <div class="ensemble-label">Ensemble Score</div>
           </div>
         </div>
@@ -962,7 +953,7 @@
     document.getElementById('verdictIcon').textContent =
       anyRed ? '⚠️' : anyAmber ? '❓' : '✅';
     document.getElementById('verdictLabel').textContent =
-      anyRed ? 'MANIPULATION DETECTED' : anyAmber ? 'UNCERTAIN' : 'AUTHENTIC';
+      anyRed ? 'FLAGGED FOR REVIEW' : anyAmber ? 'UNCERTAIN' : 'NO MODEL FLAG';
     let overallSub;
     if (anyRed)
       overallSub = `${data.face_results.filter(f=>f.ui_color==='red').length} of ${n} face(s) triggered a model flag.`;
@@ -982,7 +973,7 @@
       // tab
       const tab = document.createElement('button');
       tab.className = `face-tab ${tabCls}${i === 0 ? ' active' : ''}`;
-      tab.textContent = `Face ${i + 1} — ${fr.ui_label || fr.prediction}`;
+      tab.textContent = `Face ${i + 1} — ${fr.ui_color === 'red' ? 'Flagged for review' : fr.ui_color === 'green' ? 'No model flag' : 'Uncertain'}`;
       tab.dataset.idx = i;
       tab.addEventListener('click', () => switchFace(i));
       tabsEl.appendChild(tab);
